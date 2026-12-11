@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens — validated dataviz palette (light + dark are both selected,
+   not auto-flipped). Chart surfaces: #ffffff light / #191919 dark.
+--------------------------------------------------------------------------- */
+:root {
+  --plane: #f9f9f9;
+  --panel: #ffffff;
+  --panel-2: #f4f4f5;
+  --ink: #191919;
+  --ink-2: #666666;
+  --ink-3: #9a9a9a;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --hairline: rgba(11, 11, 11, 0.1);
+
+  --accent: #257de0;
+  --accent-text: #1b64be;
+
+  /* status palette (fixed roles, never themed) */
+  --good: #0aac23;
+  --good-text: #006c10;
+  --warning: #fbb315;
+  --warning-text: #8a5a00;
+  --serious: #f18a59;
+  --serious-text: #b35428;
+  --critical: #dc3c3d;
+  --critical-text: #b02526;
+}
+
+.dark {
+  --plane: #111217;
+  --panel: #181b1f;
+  --panel-2: #22252b;
+  --ink: #ccccdc;
+  --ink-2: #8e9299;
+  --ink-3: #6e737d;
+  --grid: #2c3235;
+  --axis: #383e47;
+  --hairline: #2c3235;
+
+  --accent: #7d64ff;
+  --accent-text: #9d8aff;
+
+  --good: #73bf69;
+  --good-text: #73bf69;
+  --warning: #ff9830;
+  --warning-text: #ff9830;
+  --serious: #ff780a;
+  --serious-text: #ff9830;
+  --critical: #f2495c;
+  --critical-text: #f2495c;
+}
+
+@theme inline {
+  --color-plane: var(--plane);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel-2);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink-2);
+  --color-ink3: var(--ink-3);
+  --color-grid: var(--grid);
+  --color-axis: var(--axis);
+  --color-hairline: var(--hairline);
+  --color-accent: var(--accent);
+  --color-accenttext: var(--accent-text);
+  --color-good: var(--good);
+  --color-goodtext: var(--good-text);
+  --color-warning: var(--warning);
+  --color-warningtext: var(--warning-text);
+  --color-serious: var(--serious);
+  --color-serioustext: var(--serious-text);
+  --color-critical: var(--critical);
+  --color-criticaltext: var(--critical-text);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+}
+
+@layer base {
+  body {
+    background: var(--plane);
+    color: var(--ink);
+  }
+  /* Recessive, solid-hairline scrollbars fit the enterprise APM look. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--axis) transparent;
+  }
+}
+
+@layer components {
+  /* Elevated card — crisp Grafana Cloud k6 4px panel surface. */
+  .panel {
+    @apply rounded border border-hairline bg-panel shadow-[0_1px_2px_rgba(11,11,11,0.05)];
+  }
+  .dark .panel {
+    box-shadow: none;
+  }
+  .input {
+    @apply rounded-md border border-hairline bg-panel px-2.5 py-1.5 text-sm text-ink outline-none transition-colors placeholder:text-ink3 hover:border-axis focus:border-accent focus:ring-2 focus:ring-accent/25;
+  }
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-hairline bg-panel px-3 py-1.5 text-sm font-medium text-ink shadow-[0_1px_1px_rgba(11,11,11,0.04)] transition-all hover:border-axis hover:bg-panel2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-transparent bg-accent text-white shadow-[0_1px_2px_rgba(37,125,224,0.35)] hover:bg-accent/90;
+  }
+  .btn-sm {
+    @apply rounded px-2.5 py-1 text-xs;
+  }
+  /* Segmented control (view toggles, date presets) */
+  .segmented {
+    @apply inline-flex overflow-hidden rounded-md border border-hairline bg-panel2/60 p-0.5;
+  }
+  .segmented > button {
+    @apply cursor-pointer rounded px-2.5 py-1 text-xs font-medium text-ink2 transition-colors hover:text-ink;
+  }
+  .segmented > button[aria-pressed="true"] {
+    @apply bg-panel text-ink shadow-[0_1px_2px_rgba(11,11,11,0.12)];
+  }
+  .dark .segmented > button[aria-pressed="true"] {
+    @apply bg-panel2 text-ink;
+  }
+  .data-grid {
+    @apply w-full border-collapse text-sm;
+  }
+  .data-grid th {
+    @apply sticky top-0 z-10 border-b border-hairline bg-panel2/95 px-3 py-2.5 text-left text-[10.5px] font-semibold tracking-wider text-ink3 uppercase backdrop-blur;
+  }
+  .data-grid td {
+    @apply border-b border-hairline px-3 py-2 text-ink;
+  }
+  .data-grid tbody tr {
+    @apply transition-colors hover:bg-accent/5;
+  }
+  .data-grid tbody tr[data-selected="true"] {
+    @apply bg-accent/8 shadow-[inset_2px_0_0_var(--accent)];
+  }
+  .num {
+    @apply tabular-nums;
+  }
+  /* Underline tab (dashboard tabs) */
+  .tab-underline {
+    @apply -mb-px cursor-pointer border-b-2 border-transparent px-3 py-2 text-xs font-medium text-ink2 transition-colors hover:text-ink;
+  }
+  .tab-underline[aria-current="page"] {
+    @apply border-accent text-accenttext;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Print-ready report styles (window.print() / Save-as-PDF).
+--------------------------------------------------------------------------- */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .print-page {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  .panel {
+    border: 1px solid #cccccc !important;
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+  .data-grid th {
+    background: #f0f0f0 !important;
+    color: #333333 !important;
+  }
+  .data-grid td {
+    color: #111111 !important;
+  }
+  a[href]::after {
+    content: "";
+  }
+}
